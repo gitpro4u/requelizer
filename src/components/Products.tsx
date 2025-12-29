@@ -1,8 +1,8 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { useCart } from "@/context/CartContext";
 import { Minus, Plus } from "lucide-react";
-import productsHero from "@/assets/products-hero.jpg";
+import { trackAddToCart, trackProductView } from "@/lib/analytics";
 
 const products = [
   {
@@ -11,6 +11,8 @@ const products = [
     tagline: "Deep Cleansing Formula",
     description: "Gently removes impurities while maintaining your skin's natural moisture balance. Perfect for daily use.",
     price: 899,
+    image: "/facewash.png",
+    hoverImage: "/facewashonhover.png",
     features: ["Gentle cleansing", "Natural ingredients", "All skin types"],
   },
   {
@@ -19,6 +21,8 @@ const products = [
     tagline: "Hydrating Excellence",
     description: "Lightweight yet deeply nourishing formula that keeps your skin hydrated throughout the day.",
     price: 1199,
+    image: "/moisturizer.png",
+    hoverImage: "/Moisturizerhover.png",
     features: ["Deep hydration", "Non-greasy", "SPF protection"],
   },
 ];
@@ -29,6 +33,7 @@ const Products = () => {
     1: 1,
     2: 1,
   });
+  const [hoveredProduct, setHoveredProduct] = useState<number | null>(null);
 
   const updateQuantity = (productId: number, delta: number) => {
     setQuantities((prev) => ({
@@ -43,12 +48,22 @@ const Products = () => {
         id: product.id,
         name: product.name,
         price: product.price,
-        image: productsHero,
+        image: product.image,
       },
       quantities[product.id] || 1
     );
     setQuantities((prev) => ({ ...prev, [product.id]: 1 }));
+    
+    // Track analytics
+    trackAddToCart(product.name, product.price * (quantities[product.id] || 1));
   };
+
+  // Track product views on mount
+  useEffect(() => {
+    products.forEach((product) => {
+      trackProductView(product.name);
+    });
+  }, []);
 
   const formatPrice = (price: number) => {
     return new Intl.NumberFormat("en-IN", {
@@ -79,11 +94,17 @@ const Products = () => {
               className="group bg-background rounded-lg overflow-hidden border border-border/50 hover:border-border transition-all duration-500 hover:shadow-xl hover:shadow-soft-brown/5"
             >
               {/* Product Image */}
-              <div className="aspect-square overflow-hidden bg-champagne">
+              <div 
+                className="aspect-square overflow-hidden bg-champagne relative"
+                onMouseEnter={() => setHoveredProduct(product.id)}
+                onMouseLeave={() => setHoveredProduct(null)}
+              >
                 <img 
-                  src={productsHero}
+                  src={hoveredProduct === product.id ? product.hoverImage : product.image}
                   alt={`Requelizer ${product.name}`}
-                  className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
+                  className="w-full h-full object-cover object-center group-hover:scale-105 transition-all duration-500"
+                  loading="lazy"
+                  decoding="async"
                 />
               </div>
 

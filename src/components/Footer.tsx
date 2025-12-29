@@ -19,6 +19,12 @@ const Footer = () => {
             <a href="#contact" className="hover:text-foreground transition-colors duration-300">
               Contact
             </a>
+            <a href="/privacy-policy" className="hover:text-foreground transition-colors duration-300">
+              Privacy Policy
+            </a>
+            <a href="/terms" className="hover:text-foreground transition-colors duration-300">
+              Terms
+            </a>
           </div>
 
           {/* Copyright */}
