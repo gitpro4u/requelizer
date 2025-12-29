@@ -1,13 +1,35 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import { Helmet } from "react-helmet-async";
+import Header from "@/components/Header";
+import Hero from "@/components/Hero";
+import Products from "@/components/Products";
+import About from "@/components/About";
+import Contact from "@/components/Contact";
+import Footer from "@/components/Footer";
 
 const Index = () => {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="mb-4 text-4xl font-bold">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
+    <>
+      <Helmet>
+        <title>Requelizer - Premium Skincare for India | Face Wash & Moisturizer</title>
+        <meta 
+          name="description" 
+          content="Discover Requelizer's unique premium skincare. Our face wash and moisturizer are crafted specifically for Indian skin. Experience luxury skincare today." 
+        />
+        <meta name="keywords" content="requelizer, skincare, face wash, moisturizer, premium skincare, India, natural skincare" />
+        <link rel="canonical" href="https://requelizer.com" />
+      </Helmet>
+      
+      <div className="min-h-screen bg-background">
+        <Header />
+        <main>
+          <Hero />
+          <Products />
+          <About />
+          <Contact />
+        </main>
+        <Footer />
       </div>
-    </div>
+    </>
   );
 };
 
