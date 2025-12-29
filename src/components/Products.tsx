@@ -1,4 +1,7 @@
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { useCart } from "@/context/CartContext";
+import { Minus, Plus } from "lucide-react";
 import productsHero from "@/assets/products-hero.jpg";
 
 const products = [
@@ -7,7 +10,7 @@ const products = [
     name: "Face Wash",
     tagline: "Deep Cleansing Formula",
     description: "Gently removes impurities while maintaining your skin's natural moisture balance. Perfect for daily use.",
-    price: "₹899",
+    price: 899,
     features: ["Gentle cleansing", "Natural ingredients", "All skin types"],
   },
   {
@@ -15,12 +18,46 @@ const products = [
     name: "Face Moisturizer",
     tagline: "Hydrating Excellence",
     description: "Lightweight yet deeply nourishing formula that keeps your skin hydrated throughout the day.",
-    price: "₹1,199",
+    price: 1199,
     features: ["Deep hydration", "Non-greasy", "SPF protection"],
   },
 ];
 
 const Products = () => {
+  const { addToCart } = useCart();
+  const [quantities, setQuantities] = useState<Record<number, number>>({
+    1: 1,
+    2: 1,
+  });
+
+  const updateQuantity = (productId: number, delta: number) => {
+    setQuantities((prev) => ({
+      ...prev,
+      [productId]: Math.max(1, (prev[productId] || 1) + delta),
+    }));
+  };
+
+  const handleAddToCart = (product: typeof products[0]) => {
+    addToCart(
+      {
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        image: productsHero,
+      },
+      quantities[product.id] || 1
+    );
+    setQuantities((prev) => ({ ...prev, [product.id]: 1 }));
+  };
+
+  const formatPrice = (price: number) => {
+    return new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 0,
+    }).format(price);
+  };
+
   return (
     <section id="products" className="py-24 md:py-32 bg-secondary/30">
       <div className="container mx-auto px-6">
@@ -36,7 +73,7 @@ const Products = () => {
 
         {/* Products Grid */}
         <div className="grid md:grid-cols-2 gap-8 lg:gap-12 max-w-5xl mx-auto">
-          {products.map((product, index) => (
+          {products.map((product) => (
             <div 
               key={product.id}
               className="group bg-background rounded-lg overflow-hidden border border-border/50 hover:border-border transition-all duration-500 hover:shadow-xl hover:shadow-soft-brown/5"
@@ -74,12 +111,42 @@ const Products = () => {
                   ))}
                 </ul>
 
-                {/* Price & CTA */}
-                <div className="flex items-center justify-between">
+                {/* Price */}
+                <div className="mb-6">
                   <span className="font-serif text-2xl text-foreground">
-                    {product.price}
+                    {formatPrice(product.price)}
                   </span>
-                  <Button variant="premium" size="default">
+                </div>
+
+                {/* Quantity Selector & Add to Cart */}
+                <div className="flex flex-col sm:flex-row gap-4">
+                  {/* Quantity Selector */}
+                  <div className="flex items-center border border-border rounded-md">
+                    <button
+                      onClick={() => updateQuantity(product.id, -1)}
+                      className="w-10 h-10 flex items-center justify-center hover:bg-secondary transition-colors"
+                      aria-label="Decrease quantity"
+                    >
+                      <Minus className="w-4 h-4" />
+                    </button>
+                    <span className="w-12 text-center font-sans text-sm">
+                      {quantities[product.id] || 1}
+                    </span>
+                    <button
+                      onClick={() => updateQuantity(product.id, 1)}
+                      className="w-10 h-10 flex items-center justify-center hover:bg-secondary transition-colors"
+                      aria-label="Increase quantity"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  {/* Add to Cart Button */}
+                  <Button
+                    variant="premium"
+                    className="flex-1"
+                    onClick={() => handleAddToCart(product)}
+                  >
                     Add to Cart
                   </Button>
                 </div>
